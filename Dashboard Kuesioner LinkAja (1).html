@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<title>Dashboard Kuesioner LinkAja</title>
+<meta name="claude:search" content="Dashboard gaya Looker Studio untuk hasil kuesioner kepuasan pengguna riwayat transaksi LinkAja. Menampilkan tabel distribusi jawaban dan diagram pie untuk setiap pernyataan, ringkasan per dimensi, dan responden berdasarkan jenis kelamin.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);
+--bg:#f5f6fa;--card:#fff;--tx:#1d2433;--mut:#667085;--line:#e4e7ec;
+--c5:#1a9e6b;--c4:#7bc96f;--c3:#f4c542;--c2:#f08a4b;--c1:#d64545;--g1:#4f6bed;--g2:#e85d9b}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#12151c;--card:#1b2029;--tx:#e8ebf2;--mut:#9aa3b5;--line:#2c3340}}
+:root[data-theme="dark"]{--bg:#12151c;--card:#1b2029;--tx:#e8ebf2;--mut:#9aa3b5;--line:#2c3340}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;line-height:1.45}
+header{padding:20px 16px 8px;max-width:1200px;margin:auto}
+h1{font-size:1.4rem;margin:0 0 4px}
+.sub{color:var(--mut);font-size:.9rem}
+main{max-width:1200px;margin:auto;padding:8px 16px 32px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin:12px 0}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px}
+.kpi b{display:block;font-size:1.6rem}
+.kpi span{color:var(--mut);font-size:.8rem}
+h2{font-size:1.05rem;margin:22px 0 10px}
+.filters{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 12px}
+.filters button{border:1px solid var(--line);background:var(--card);color:var(--tx);padding:5px 12px;border-radius:999px;cursor:pointer;font-size:.82rem}
+.filters button.on{background:var(--g1);color:#fff;border-color:var(--g1)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(330px,1fr));gap:12px}
+.q .tag{font-size:.7rem;color:var(--g1);font-weight:600;text-transform:uppercase;letter-spacing:.04em}
+.q h3{font-size:.92rem;margin:2px 0 10px;font-weight:600}
+.row{display:flex;gap:12px;align-items:center}
+.row svg{flex:0 0 120px;width:120px;height:120px}
+table{border-collapse:collapse;width:100%;font-size:.8rem}
+th,td{padding:4px 6px;text-align:left;border-bottom:1px solid var(--line)}
+th{color:var(--mut);font-weight:600}
+td:nth-child(n+2),th:nth-child(n+2){text-align:right}
+.dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:6px}
+.wrap{overflow-x:auto}
+tfoot td{font-weight:600}
+.note{color:var(--mut);font-size:.78rem;margin-top:6px}
+</style>
+</head>
+<body>
+<header>
+<h1>Dashboard Kuesioner Riwayat Transaksi LinkAja</h1>
+<div class="sub">Tabel dan diagram pie per pernyataan · sumber: Google Sheets (Form Responses 1 / Data Looker)</div>
+</header>
+<main>
+<div class="kpis" id="kpis"></div>
+<div class="grid">
+  <div class="card"><h2 style="margin-top:0">Responden per jenis kelamin</h2><div class="row" id="gender"></div></div>
+  <div class="card"><h2 style="margin-top:0">Rata-rata skor per dimensi</h2><div class="wrap" id="dims"></div></div>
+</div>
+<h2>Distribusi jawaban per pernyataan</h2>
+<div class="filters" id="filters"></div>
+<div class="grid" id="qs"></div>
+<p class="note">Catatan: pernyataan nomor 29 dan 30 memiliki teks yang sama di kuesioner asli. Skala: 1 = Sangat Tidak Setuju, 5 = Sangat Setuju.</p>
+</main>
+<script>
+var LAB={5:"Sangat Setuju",4:"Setuju",3:"Netral",2:"Tidak Setuju",1:"Sangat Tidak Setuju"};
+var COL={5:"var(--c5)",4:"var(--c4)",3:"var(--c3)",2:"var(--c2)",1:"var(--c1)"};
+var Q=[
+["Riwayat transaksi di LinkAja dapat dibuka dengan cepat.","Performance"],
+["Rincian biaya muncul dengan cepat sebelum saya mengonfirmasi transaksi","Performance"],
+["Transaksi yang baru dilakukan langsung tercatat di riwayat transaksi","Performance"],
+["Aplikasi jarang error atau macet saat saya membuka riwayat transaksi","Performance"],
+["Saldo langsung berubah dan sesuai setelah transaksi berhasil.","Performance"],
+["Rincian biaya (nominal, biaya admin, potongan) ditampilkan dengan jelas.","Information"],
+["Riwayat transaksi memuat informasi lengkap (tanggal, jam, nominal, tujuan, status).","Information"],
+["Status transaksi (berhasil, gagal, pending) mudah dipahami.","Information"],
+["Informasi biaya dan riwayat transaksi akurat dan sesuai dengan yang saya alami.","Information"],
+["Bukti transaksi dapat diakses kembali dengan mudah di riwayat.","Information"],
+["Biaya admin atau layanan di LinkAja wajar","Economics"],
+["Tidak ada biaya tersembunyi yang baru saya ketahui setelah transaksi.","Economics"],
+["Biaya yang dikenakan sepadan dengan manfaat yang saya dapatkan.","Economics"],
+["Promo dan cashback ditampilkan dengan jelas di riwayat transaksi.","Economics"],
+["Riwayat transaksi membantu saya mengatur pengeluaran sehingga lebih hemat.","Economics"],
+["Data riwayat transaksi saya terlindungi dengan baik.","Control"],
+["Saya perlu verifikasi (PIN, OTP, biometrik) sebelum membuka data transaksi atau melakukan transaksi.","Control"],
+["Verifikasi keamanan tidak membuat proses transaksi terlalu rumit.","Control"],
+["Saya bisa mendeteksi transaksi mencurigakan lewat riwayat transaksi.","Control"],
+["Saya merasa aman karena biaya yang tampil tidak berubah-ubah setelah saya konfirmasi.","Control"],
+["Mengecek riwayat transaksi di LinkAja lebih hemat waktu dibanding mencatat manual.","Efficiency"],
+["Mengecek biaya di LinkAja lebih praktis dibanding bertanya ke kasir atau pihak bank.","Efficiency"],
+["Saya bisa menemukan transaksi tertentu dengan sedikit langkah (lewat filter atau pencarian).","Efficiency"],
+["Riwayat transaksi membantu saya menyelesaikan masalah tanpa perlu menghubungi layanan bantuan.","Efficiency"],
+["Penggunaan LinkAja untuk memantau biaya dan transaksi mengurangi usaha yang saya butuhkan dibanding cara manual.","Efficiency"],
+["Tampilan menu riwayat transaksi mudah dipahami dan digunakan.","Service"],
+["Hasil yang ditampilkan konsisten antara riwayat, notifikasi, dan saldo.","Service"],
+["Layanan bantuan LinkAja responsif saat ada selisih biaya atau transaksi bermasalah.","Service"],
+["Aplikasi menyediakan penjelasan atau bantuan yang membantu saya memahami biaya.","Service"],
+["Aplikasi menyediakan penjelasan atau bantuan yang membantu saya memahami biaya.","Service"]];
+var R=[ // skor per responden, urutan pernyataan 1-30
+"434444444444444444344444444444",
+"141313133344443434334343434334",
+"555335553335555555355555533333",
+"434354445435433545445555355545",
+"443443453444344444354455435434",
+"554345544435433434355543455444",
+"555554545555553445555544554444",
+"111223131123313111123322311111",
+"544434333455334553132334343434",
+"443433433322322342322342333334"];
+var G=["Laki-laki","Perempuan","Laki-laki","Laki-laki","Laki-laki","Perempuan","Laki-laki","Laki-laki","Laki-laki","Laki-laki"];
+var N=R.length;
+function pie(items){
+  var tot=items.reduce(function(a,b){return a+b.n},0),a0=-Math.PI/2,s='<svg viewBox="0 0 120 120" role="img">',nz=items.filter(function(i){return i.n>0});
+  if(nz.length==1){s+='<circle cx="60" cy="60" r="54" fill="'+nz[0].c+'"/><text x="60" y="65" text-anchor="middle" font-size="14" font-weight="700" fill="#fff">100%</text>';}
+  else nz.forEach(function(i){
+    var a1=a0+i.n/tot*2*Math.PI,x0=60+54*Math.cos(a0),y0=60+54*Math.sin(a0),x1=60+54*Math.cos(a1),y1=60+54*Math.sin(a1);
+    s+='<path d="M60 60L'+x0.toFixed(2)+' '+y0.toFixed(2)+'A54 54 0 '+(a1-a0>Math.PI?1:0)+' 1 '+x1.toFixed(2)+' '+y1.toFixed(2)+'Z" fill="'+i.c+'" stroke="var(--card)" stroke-width="1.5"/>';
+    if(i.n/tot>=.12){var m=(a0+a1)/2;s+='<text x="'+(60+34*Math.cos(m)).toFixed(1)+'" y="'+(64+34*Math.sin(m)).toFixed(1)+'" text-anchor="middle" font-size="9" font-weight="700" fill="#fff">'+Math.round(i.n/tot*100)+'%</text>';}
+    a0=a1;});
+  return s+'</svg>';
+}
+function tbl(items,head){
+  var tot=items.reduce(function(a,b){return a+b.n},0);
+  var h='<table><thead><tr><th>'+head+'</th><th>Jumlah</th><th>%</th></tr></thead><tbody>';
+  items.forEach(function(i){h+='<tr><td><span class="dot" style="background:'+i.c+'"></span>'+i.l+'</td><td>'+i.n+'</td><td>'+(i.n/tot*100).toFixed(0)+'%</td></tr>';});
+  return h+'</tbody><tfoot><tr><td>Total</td><td>'+tot+'</td><td>100%</td></tr></tfoot></table>';
+}
+var all=0,cnt=0;R.forEach(function(r){for(var i=0;i<30;i++){all+=+r[i];cnt++}});
+document.getElementById("kpis").innerHTML=[[N,"Responden"],[30,"Pernyataan"],[N*30,"Total jawaban"],[(all/cnt).toFixed(2),"Rata-rata skor (1–5)"]].map(function(k){return '<div class="card kpi"><b>'+k[0]+'</b><span>'+k[1]+'</span></div>'}).join("");
+var gi=[{l:"Laki-laki",c:"var(--g1)"},{l:"Perempuan",c:"var(--g2)"}];
+gi.forEach(function(g){g.n=G.filter(function(x){return x==g.l}).length});
+document.getElementById("gender").innerHTML=pie(gi)+'<div style="flex:1">'+tbl(gi,"Jenis kelamin")+'</div>';
+var D=["Performance","Information","Economics","Control","Efficiency","Service"],dh='<table><thead><tr><th>Dimensi</th><th>Rata-rata</th><th>Pernyataan</th></tr></thead><tbody>';
+D.forEach(function(d){var s=0,c=0;Q.forEach(function(q,i){if(q[1]==d)R.forEach(function(r){s+=+r[i];c++})});dh+='<tr><td>'+d+'</td><td>'+(s/c).toFixed(2)+'</td><td>'+(c/N)+'</td></tr>';});
+document.getElementById("dims").innerHTML=dh+'</tbody></table>';
+var fb=document.getElementById("filters"),cur="Semua";
+function draw(){
+  var h="";
+  Q.forEach(function(q,i){
+    if(cur!="Semua"&&q[1]!=cur)return;
+    var items=[5,4,3,2,1].map(function(k){return{l:LAB[k],c:COL[k],n:R.filter(function(r){return r[i]==k}).length}});
+    h+='<div class="card q"><div class="tag">P'+(i+1)+' · '+q[1]+'</div><h3>'+q[0]+'</h3><div class="row">'+pie(items)+'<div style="flex:1" class="wrap">'+tbl(items,"Jawaban")+'</div></div></div>';
+  });
+  document.getElementById("qs").innerHTML=h;
+  fb.innerHTML=["Semua"].concat(D).map(function(d){return '<button class="'+(d==cur?"on":"")+'" data-d="'+d+'">'+d+'</button>'}).join("");
+}
+fb.addEventListener("click",function(e){var d=e.target.getAttribute("data-d");if(d){cur=d;draw();}});
+draw();
+</script>
+</body>
+</html>
