@@ -219,29 +219,12 @@ figcaption{padding:10px 14px;font-size:.92rem;font-weight:800;border-top:3px sol
 .tugas input[type=text],.tugas textarea{width:100%;font:inherit;font-weight:700;color:var(--ink);background:#fff;border:3px solid var(--ink);border-radius:16px;padding:10px 14px;margin-bottom:12px}
 .tugas input::placeholder,.tugas textarea::placeholder{color:#a79bc7}
 .tugas textarea{min-height:100px;resize:vertical;field-sizing:content}
-.drop{display:block;text-align:center;background:#fff;border:3px dashed var(--ink);border-radius:20px;padding:28px 14px;cursor:pointer;font-weight:800;transition:.2s}
-.drop:hover,.drop.over{background:var(--lemon);transform:scale(1.02)}
-.drop small{display:block;font-weight:700;color:var(--muted)}
-.drop input{position:absolute;width:1px;height:1px;opacity:0}
-.drop:focus-within{outline:4px solid var(--lemon);outline-offset:3px}
-.status{display:block;margin-top:10px;font-size:.92rem;font-weight:800;min-height:1.4em}
-.files{list-style:none;margin-top:14px;display:grid;gap:10px}
-.files li{display:flex;align-items:center;gap:12px;background:#fff;border:3px solid var(--ink);border-radius:18px;padding:8px 12px;animation:masuk .35s}
-@keyframes masuk{from{transform:scale(.85);opacity:0}}
-.files img,.files .ico{width:48px;height:48px;border-radius:12px;object-fit:cover;flex:none;border:2px solid var(--ink)}
-.files .ico{display:grid;place-items:center;background:var(--lemon);font-weight:800;font-size:.75rem}
-.files .nama{flex:1;min-width:0}
-.files .nama a{font-weight:800;overflow-wrap:anywhere}
-.files .nama small{display:block;color:var(--muted)}
-.files button{font:inherit;font-weight:800;cursor:pointer;padding:4px 14px;border-radius:999px;border:2px solid var(--ink);background:#fff;color:var(--ink)}
-.files button:hover{background:var(--coral);color:#fff}
-.kosong{color:var(--muted);font-size:.95rem;margin-top:6px;font-weight:800}
 .pet{position:absolute;right:18px;top:-58px;width:52px;height:62px;overflow:visible;transform-origin:50% 100%;animation:hopS .8s ease-in-out infinite}
 
 footer{position:relative;z-index:1;text-align:center;color:var(--muted);font-weight:800;padding:60px 16px 34px}
 footer svg{width:56px;height:68px;display:block;margin:0 auto 6px;overflow:visible;transform-origin:50% 100%;animation:hopS 1s ease-in-out infinite}
 
-/* ===== Isi tautan langsung tampil (Tugas 2) ===== */
+/* ===== Isi tautan langsung tampil (Tugas 2, 3, 4, 5) ===== */
 .embed{margin-top:20px}
 .eh{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;margin:22px 0 10px}
 .eh:first-child{margin-top:0}
@@ -379,7 +362,7 @@ footer svg{width:56px;height:68px;display:block;margin:0 auto 6px;overflow:visib
   </div>
 </section>
 
-<!-- ===== TUGAS 1 - 4 : KLIK BARU MUNCUL ===== -->
+<!-- ===== TUGAS 1 - 5 : KLIK BARU MUNCUL ===== -->
 <section class="box" id="tugas">
   <h2>Daftar Tugas</h2>
   <div class="intro">
@@ -431,7 +414,7 @@ footer svg{width:56px;height:68px;display:block;margin:0 auto 6px;overflow:visib
         <h3 class="sub">🎬 Video</h3>
         <div class="videos">
           <figure class="card"><video controls preload="metadata"><source src="video1.mp4.mp4" type="video/mp4"></video><figcaption>Keterangan video 1</figcaption></figure>
-          <figure class="card"><video controls preload="metadata"><source src="video2.mp4.mp4" type="video/mp4"></video><figcaption>Keterangan video 2</figcaption></figure>
+          <figure class="card"><video controls preload="metadata"><source src="video2.mp4,mp4" type="video/mp4"></video><figcaption>Keterangan video 2</figcaption></figure>
         </div>
       </div>
 
@@ -516,7 +499,7 @@ footer svg{width:56px;height:68px;display:block;margin:0 auto 6px;overflow:visib
     </div>
   </div>
 
-  <!-- Tugas 4 : Kelompok Pokdakan -->
+  <!-- Tugas 4 : Individual Pokdakan -->
   <div class="acc" id="tugas4" data-b="4">
     <button class="acc-btn" type="button" aria-expanded="false" aria-controls="panel4">
       <span class="no" aria-hidden="true"><svg class="mini" viewBox="0 0 100 120"><use href="#c4"/></svg></span>
@@ -566,38 +549,9 @@ footer svg{width:56px;height:68px;display:block;margin:0 auto 6px;overflow:visib
   &copy; 2026 Adelia Aisyah Azizah Ahmad · dibuat sambil berjoget 🎶
 </footer>
 
-<!-- Upload file (IndexedDB) -->
+<!-- Konfeti + kotak judul/catatan Tugas 2 dan 3 -->
 <script>
 (function () {
-  var dbPromise = new Promise(function (resolve, reject) {
-    try {
-      var req = indexedDB.open('adell-tugas', 1);
-      req.onupgradeneeded = function () {
-        var s = req.result.createObjectStore('files', { keyPath: 'id', autoIncrement: true });
-        s.createIndex('tugas', 'tugas');
-      };
-      req.onsuccess = function () { resolve(req.result); };
-      req.onerror = function () { reject(req.error); };
-    } catch (e) { reject(e); }
-  });
-
-  function tx(mode, fn) {
-    return dbPromise.then(function (db) {
-      return new Promise(function (resolve, reject) {
-        var t = db.transaction('files', mode), store = t.objectStore('files');
-        var r = fn(store);
-        t.oncomplete = function () { resolve(r && r.result); };
-        t.onerror = function () { reject(t.error); };
-      });
-    });
-  }
-
-  function ukuran(b) {
-    if (b < 1024) return b + ' B';
-    if (b < 1048576) return (b / 1024).toFixed(1) + ' KB';
-    return (b / 1048576).toFixed(1) + ' MB';
-  }
-
   window.konfeti = function () {
     var e = ['🎵', '⭐', '💫', '🎉', '✨', '🎶'];
     for (var i = 0; i < 28; i++) {
@@ -614,115 +568,26 @@ footer svg{width:56px;height:68px;display:block;margin:0 auto 6px;overflow:visib
   };
 
   document.querySelectorAll('.tugas').forEach(function (box) {
-    var n = box.dataset.id, key = 'tugas-' + n, urls = [];
-
-    // Mode tanpa upload: hanya judul + catatan, lalu isi tautan ditampilkan di bawahnya
-    if (box.dataset.nofile !== undefined) {
-      box.innerHTML =
-        '<svg class="pet" viewBox="0 0 100 120" aria-hidden="true"><use href="#c' + n + '"/></svg>' +
-        '<input type="text" class="judul" placeholder="Judul tugas (opsional)" aria-label="Judul Tugas ' + n + '">' +
-        '<textarea class="isi" placeholder="Catatan atau deskripsi (opsional)..." aria-label="Catatan Tugas ' + n + '"></textarea>';
-      var j2 = box.querySelector('.judul'), c2 = box.querySelector('.isi');
-      j2.value = box.dataset.judul || '';
-      c2.value = box.dataset.isi || '';
-      try {
-        var d2 = JSON.parse(localStorage.getItem(key) || 'null');
-        if (d2) { j2.value = d2.judul || ''; c2.value = d2.isi || ''; }
-      } catch (e) {}
-      var simpan2 = function () {
-        try { localStorage.setItem(key, JSON.stringify({ judul: j2.value, isi: c2.value })); } catch (e) {}
-      };
-      j2.addEventListener('input', simpan2);
-      c2.addEventListener('input', simpan2);
-      var tpl = document.getElementById('embed-' + n);
-      if (tpl) box.appendChild(tpl.content.cloneNode(true));
-      return;
-    }
+    var n = box.dataset.id, key = 'tugas-' + n;
 
     box.innerHTML =
       '<svg class="pet" viewBox="0 0 100 120" aria-hidden="true"><use href="#c' + n + '"/></svg>' +
       '<input type="text" class="judul" placeholder="Judul tugas (opsional)" aria-label="Judul Tugas ' + n + '">' +
-      '<textarea class="isi" placeholder="Catatan atau deskripsi (opsional)..." aria-label="Catatan Tugas ' + n + '"></textarea>' +
-      '<label class="drop"><input type="file" multiple>📁 Klik di sini atau seret file ke sini<small>Foto, PDF, Word, Excel, PPT, video, semua boleh</small></label>' +
-      '<span class="status" aria-live="polite"></span>' +
-      '<ul class="files"></ul>';
-    var tpl4 = document.getElementById('embed-' + n);
-    if (tpl4) box.appendChild(tpl4.content.cloneNode(true));
-
-    var judul = box.querySelector('.judul'),
-        isi = box.querySelector('.isi'),
-        drop = box.querySelector('.drop'),
-        input = drop.querySelector('input'),
-        list = box.querySelector('.files'),
-        status = box.querySelector('.status');
-
+      '<textarea class="isi" placeholder="Catatan atau deskripsi (opsional)..." aria-label="Catatan Tugas ' + n + '"></textarea>';
+    var j2 = box.querySelector('.judul'), c2 = box.querySelector('.isi');
+    j2.value = box.dataset.judul || '';
+    c2.value = box.dataset.isi || '';
     try {
-      var d = JSON.parse(localStorage.getItem(key) || 'null');
-      if (d) { judul.value = d.judul || ''; isi.value = d.isi || ''; }
-      else { judul.value = box.dataset.judul || ''; isi.value = box.dataset.isi || ''; }
+      var d2 = JSON.parse(localStorage.getItem(key) || 'null');
+      if (d2) { j2.value = d2.judul || ''; c2.value = d2.isi || ''; }
     } catch (e) {}
-    function simpanTeks() {
-      try { localStorage.setItem(key, JSON.stringify({ judul: judul.value, isi: isi.value })); } catch (e) {}
-    }
-    judul.addEventListener('input', simpanTeks);
-    isi.addEventListener('input', simpanTeks);
-
-    function render() {
-      urls.forEach(URL.revokeObjectURL); urls = [];
-      tx('readonly', function (s) { return s.index('tugas').getAll(n); }).then(function (items) {
-        list.innerHTML = '';
-        if (!items || !items.length) {
-          list.innerHTML = '<li class="kosong" style="background:none;border:0;padding:0">Belum ada file 🎶</li>';
-          return;
-        }
-        items.forEach(function (it) {
-          var url = URL.createObjectURL(it.blob); urls.push(url);
-          var li = document.createElement('li');
-          var thumb = it.type.indexOf('image/') === 0
-            ? '<img src="' + url + '" alt="">'
-            : '<span class="ico">' + (it.name.split('.').pop().slice(0, 4).toUpperCase()) + '</span>';
-          li.innerHTML = thumb + '<div class="nama"><a target="_blank" rel="noopener"></a><small></small></div><button type="button">Hapus</button>';
-          var a = li.querySelector('a');
-          a.href = url; a.textContent = it.name; a.download = it.name;
-          li.querySelector('small').textContent = ukuran(it.size) + ' · ' + it.waktu;
-          li.querySelector('button').addEventListener('click', function () {
-            if (!confirm('Hapus file "' + it.name + '"?')) return;
-            tx('readwrite', function (s) { return s.delete(it.id); }).then(render);
-          });
-          list.appendChild(li);
-        });
-      }).catch(function () {
-        status.textContent = 'Penyimpanan browser tidak tersedia (coba bukan mode private).';
-      });
-    }
-
-    function tambah(files) {
-      files = Array.prototype.slice.call(files);
-      if (!files.length) return;
-      var waktu = new Date().toLocaleString('id-ID', { dateStyle: 'medium', timeStyle: 'short' });
-      Promise.all(files.map(function (f) {
-        return tx('readwrite', function (s) {
-          return s.add({ tugas: n, name: f.name, type: f.type || '', size: f.size, blob: f, waktu: waktu });
-        });
-      })).then(function () {
-        status.textContent = '🎉 ' + files.length + ' file berhasil diupload. Yeay, joget!';
-        window.konfeti();
-        render();
-      }).catch(function () {
-        status.textContent = 'Gagal menyimpan file. Penyimpanan browser mungkin penuh.';
-      });
-    }
-
-    input.addEventListener('change', function () { tambah(input.files); input.value = ''; });
-    ['dragenter', 'dragover'].forEach(function (ev) {
-      drop.addEventListener(ev, function (e) { e.preventDefault(); drop.classList.add('over'); });
-    });
-    ['dragleave', 'drop'].forEach(function (ev) {
-      drop.addEventListener(ev, function (e) { e.preventDefault(); drop.classList.remove('over'); });
-    });
-    drop.addEventListener('drop', function (e) { tambah(e.dataTransfer.files); });
-
-    render();
+    var simpan2 = function () {
+      try { localStorage.setItem(key, JSON.stringify({ judul: j2.value, isi: c2.value })); } catch (e) {}
+    };
+    j2.addEventListener('input', simpan2);
+    c2.addEventListener('input', simpan2);
+    var tpl = document.getElementById('embed-' + n);
+    if (tpl) box.appendChild(tpl.content.cloneNode(true));
   });
 })();
 </script>
